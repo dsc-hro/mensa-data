@@ -1,0 +1,22 @@
+services:
+  jupyterhub:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: local/jupyterhub-with-reqs
+    container_name: jupyterhub
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount your current directory into the user's work folder
+      - ./:/home/jovyan/work
+    environment:
+      # Optional: map your host UID/GID so files written in the volume are owned by you
+      - NB_UID=${UID:-1000}
+      - NB_GID=${GID:-1000}
+      # Ensure ownership fixes on start (safe for local use)
+      - CHOWN_HOME=yes
+      - CHOWN_HOME_OPTS=-R
+    command: >
+      jupyterhub -f /etc/jupyterhub/jupyterhub_config.py
+
